@@ -657,12 +657,15 @@ const countdownElement = document.getElementById("countdown");
 setInterval(async () => {
   countdownValue--;
 
-  countdownElement.textContent = countdownValue;
+  if (countdownElement) {
+    countdownElement.textContent = countdownValue;
+  }
 
   if (countdownValue <= 0) {
     countdownValue = 10;
 
-    // Refresh NSE data only
-    await loadOptionTables(true);
+    if (!document.hidden && !loading && selectedExpiry) {
+      await loadOptionTables(true);
+    }
   }
 }, 1000);
