@@ -411,18 +411,24 @@ function renderOptionTables(tables) {
       .filter((row) => Number.isFinite(Number(row.strikePrice)))
       .sort((a, b) => Number(a.strikePrice) - Number(b.strikePrice));
 
-    // Find nearest ITM and OTM strikes
+    // Find ITM and OTM boundary strikes
     const itmRows = rows.filter((row) => Number(row.strikePrice) < spot);
 
     const otmRows = rows.filter((row) => Number(row.strikePrice) > spot);
 
-    // CE: Last ITM and First OTM
-    // PE: First OTM and Last ITM
-    const lastITM = itmRows.length ? itmRows[itmRows.length - 1] : null;
+    // CE: Last ITM + First OTM
+    const ceLastITM = itmRows.length ? itmRows[itmRows.length - 1] : null;
 
-    const firstOTM = otmRows.length ? otmRows[0] : null;
+    const ceFirstOTM = otmRows.length ? otmRows[0] : null;
 
-    const boundaryRows = [lastITM, firstOTM].filter(Boolean);
+    // PE: Last OTM + First ITM
+    // PE OTM = CE ITM strike
+    // PE ITM = CE OTM strike
+    const peLastOTM = ceLastITM;
+    const peFirstITM = ceFirstOTM;
+
+    // Display both boundary strikes
+    const boundaryRows = [ceLastITM, ceFirstOTM].filter(Boolean);
 
     let html = `
             <div class="symbol-header">
